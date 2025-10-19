@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Therese Clementine A. Gonzales’ Birthday – November 8, 2025</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    body {{ font-family: 'Poppins', sans-serif; background: linear-gradient(180deg, #ffe4ec, #ffd6e8); color: #333; text-align: center; padding: 2rem; overflow-x: hidden; }}
+    h1 {{ color: #e91e63; font-size: 2.2rem; margin-top: 0.5rem; }}
+    p {{ margin-bottom: 1rem; }}
+    .card {{ background: #fff; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 700px; margin: 1.5rem auto; padding: 1.5rem; position: relative; z-index: 2; text-align: left; }}
+    label {{ display: block; margin: 0.6rem 0 0.3rem; font-weight: 600; }}
+    input, select, textarea {{ width: 100%; padding: 0.7rem; border-radius: 10px; border: 1px solid #ccc; font-size: 1rem; }}
+    .row {{ display: flex; gap: 1rem; flex-wrap: wrap; }}
+    .col {{ flex: 1; min-width: 180px; }}
+    button {{ background: #e91e63; color: white; border: none; padding: 0.8rem 1.2rem; font-size: 1rem; border-radius: 30px; margin-top: 1rem; cursor: pointer; transition: 0.3s; }}
+    button:hover{{ background: #d81b60; }}
+    .thankyou {{ display: none; color: #4caf50; font-weight: bold; margin-top: 1rem; }}
+    .balloon {{ position: absolute; width: 60px; height: 80px; background-color: #ff8ebf; border-radius: 50% 50% 45% 45%; animation: float 6s ease-in-out infinite; opacity: 0.9; z-index: 1; }}
+    .balloon::after {{ content: ''; position: absolute; bottom: -20px; left: 50%; width: 2px; height: 20px; background: #999; transform: translateX(-50%); }}
+    @keyframes float {{ 0%,100%{{ transform: translateY(0); }} 50%{{ transform: translateY(-30px); }} }}
+    .balloon.b1{{ left: 5%; background-color:#f48fb1; animation-delay:0s; }}
+    .balloon.b2{{ left: 15%; background-color:#ffb6c1; animation-delay:1s; }}
+    .balloon.b3{{ left: 80%; background-color:#f06292; animation-delay:2s; }}
+    .cake{{ font-size: 4rem; animation: bounce 2s infinite; text-align:center; }}
+    @keyframes bounce {{ 0%,100%{{transform:translateY(0);}}50%{{transform:translateY(-10px);}} }}
+    table {{ width: 100%; border-collapse: collapse; margin-top: 1rem; }}
+    th, td {{ padding: 0.6rem; border-bottom: 1px solid #eee; text-align: left; }}
+    th {{ background: #fff0f4; color: #c2185b; }}
+    .status-yes {{ color: #2e7d32; font-weight: 700; }}
+    .status-no {{ color: #c62828; font-weight: 700; }}
+    @media (max-width: 640px){{ .card {{ padding: 1rem; }} }}
+  </style>
+</head>
+<body>
+  <div class="balloon b1"></div>
+  <div class="balloon b2"></div>
+  <div class="balloon b3"></div>
+
+  <div class="cake">🎂</div>
+  <h1>Therese Clementine A. Gonzales’ Birthday – November 8, 2025</h1>
+  <p>1:00 PM — 3:00 PM · M. Concepcion Ave, corner R. Jabson St, Pasig</p>
+
+  <div class="card">
+    <h2>RSVP & Attendance</h2>
+    <form id="rsvpForm">
+      <label for="name">Your Name</label>
+      <input id="name" name="name" type="text" required placeholder="Full name">
+
+      <label for="attendance">Can you attend?</label>
+      <select id="attendance" name="attendance" required>
+        <option value="">Select...</option>
+        <option value="Yes">Yes, I’ll be there!</option>
+        <option value="No">Sorry, can’t make it.</option>
+      </select>
+
+      <label for="message">Message (optional)</label>
+      <textarea id="message" name="message" rows="3" placeholder="Any notes or greetings..."></textarea>
+
+      <div style="text-align:right">
+        <button type="submit">Send RSVP</button>
+      </div>
+      <p class="thankyou">🎈 Thank you — your response has been recorded.</p>
+    </form>
+
+    <hr style="margin:1rem 0">
+
+    <h3>Guest List (live)</h3>
+    <p style="margin-top:0.2rem; color:#666; font-size:0.95rem;">This list updates automatically.</p>
+    <div id="guestListContainer">
+      <table id="guestTable" aria-live="polite">
+        <thead><tr><th>Name</th><th>Attendance</th><th>Message</th><th>Timestamp</th></tr></thead>
+        <tbody id="guestBody"><tr><td colspan="4" style="text-align:center; color:#999;">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwZGXlDc5WV5jRusJVWe1uEJWrxtYd-D4zzPLh8AYwAepx-8-7Q6zhD6uc4iEKt1uag/exec";
+
+    const form = document.getElementById('rsvpForm');
+    const thankyou = document.querySelector('.thankyou');
+    const guestBody = document.getElementById('guestBody');
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m]; });
+    }
+
+    async function fetchGuests(){
+      try{
+        const res = await fetch(scriptURL);
+        if(!res.ok) throw new Error('Failed to fetch guest list');
+        const data = await res.json();
+        if(!Array.isArray(data) || data.length === 0){
+          guestBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#666">No responses yet.</td></tr>';
+          return;
+        }
+        guestBody.innerHTML = data.map(item => {
+          const att = item.attendance || '';
+          const cls = att.toLowerCase() === 'yes' ? 'status-yes' : 'status-no';
+          const msg = item.message ? escapeHtml(item.message) : '';
+          const ts = item.timestamp ? escapeHtml(item.timestamp) : '';
+          return `<tr><td>${escapeHtml(item.name||'—')}</td><td class="${cls}">${escapeHtml(att)}</td><td>${msg}</td><td>${ts}</td></tr>`;
+        }).join('');
+      } catch(err){
+        guestBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#c62828">Could not load guest list.</td></tr>';
+        console.error(err);
+      }
+    }
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = form.name.value.trim();
+      const attendance = form.attendance.value;
+      const message = form.message.value.trim();
+      if(!name || !attendance) return alert('Please enter your name and attendance.');
+
+      try{
+        const res = await fetch(scriptURL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, attendance, message })
+        });
+        if(!res.ok) throw new Error('Network response was not ok');
+        thankyou.style.display = 'block';
+        form.reset();
+        setTimeout(fetchGuests, 800);
+      } catch(err){
+        alert('Error submitting RSVP: ' + err.message);
+      }
+    });
+
+    // initial fetch + periodic refresh
+    fetchGuests();
+    setInterval(fetchGuests, 30000);
+  </script>
+</body>
+</html>
